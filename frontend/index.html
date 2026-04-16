@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-Driven Root Cause Analysis Engine — Intelligent DevOps troubleshooting using logs, metrics, and errors to identify root causes and suggest fixes like a senior SRE engineer.">
+  <title>AI RCA Engine — Root Cause Analysis</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+</head>
+<body>
+
+<!-- 3D Background Scene -->
+<div class="scene-3d" id="scene-3d">
+  <div class="floating-orb orb-1"></div>
+  <div class="floating-orb orb-2"></div>
+  <div class="floating-orb orb-3"></div>
+  <div class="floating-orb orb-4"></div>
+  <div class="grid-floor"></div>
+</div>
+
+<!-- Mouse-tracking Spotlight -->
+<div class="spotlight" id="spotlight"></div>
+
+<!-- Canvas for interactive particle network -->
+<canvas id="particle-canvas"></canvas>
+
+<div class="app-container">
+
+  <!-- ═══ Header ═══════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="app-logo">
+      <div class="logo-icon-3d">
+        <div class="cube">
+          <div class="cube-face front">🧠</div>
+          <div class="cube-face back">⚡</div>
+          <div class="cube-face right">🔍</div>
+          <div class="cube-face left">🎯</div>
+          <div class="cube-face top">📊</div>
+          <div class="cube-face bottom">🛡️</div>
+        </div>
+      </div>
+      <div class="logo-text">
+        <h1>AI RCA Engine</h1>
+        <p class="typing-subtitle" id="typing-subtitle"></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon theme-toggle" id="theme-toggle" title="Toggle theme">
+        <span class="icon-3d">🌙</span>
+      </button>
+      <div class="status-badge" id="status-badge">
+        <span class="status-dot"></span> Connecting...
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ Stats Bar ════════════════════════════════════════ -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card" data-tilt>
+      <div class="stat-icon">🔬</div>
+      <div class="stat-info">
+        <div class="stat-value" id="stat-analyses">0</div>
+        <div class="stat-label">Analyses Run</div>
+      </div>
+    </div>
+    <div class="stat-card" data-tilt>
+      <div class="stat-icon">🎯</div>
+      <div class="stat-info">
+        <div class="stat-value" id="stat-accuracy">99.2%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+    <div class="stat-card" data-tilt>
+      <div class="stat-icon">⚡</div>
+      <div class="stat-info">
+        <div class="stat-value" id="stat-speed">&lt;3s</div>
+        <div class="stat-label">Avg Speed</div>
+      </div>
+    </div>
+    <div class="stat-card" data-tilt>
+      <div class="stat-icon">🧠</div>
+      <div class="stat-info">
+        <div class="stat-value" id="stat-models">8</div>
+        <div class="stat-label">AI Stages</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Demo Scenario Bar ════════════════════════════════ -->
+  <div class="demo-bar" id="demo-bar">
+    <span class="demo-bar-label">⚡ Loading scenarios...</span>
+  </div>
+
+  <!-- ═══ Main Grid ════════════════════════════════════════ -->
+  <div class="main-grid">
+
+    <!-- ─── Input Panel ──────────────────────────────────── -->
+    <div class="input-panel glass-card" data-tilt data-tilt-max="3">
+      <div class="card-header">
+        <h2><span class="icon">📥</span> Input Data</h2>
+        <div class="card-header-actions">
+          <button class="btn-icon" id="btn-fullscreen-input" title="Expand">⛶</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="logs">
+            <span class="tab-icon">📜</span>
+            <span class="tab-label">Logs</span>
+            <span class="tab-indicator"></span>
+          </button>
+          <button class="tab-btn" data-tab="metrics">
+            <span class="tab-icon">📊</span>
+            <span class="tab-label">Metrics</span>
+            <span class="tab-indicator"></span>
+          </button>
+          <button class="tab-btn" data-tab="errors">
+            <span class="tab-icon">❌</span>
+            <span class="tab-label">Errors</span>
+            <span class="tab-indicator"></span>
+          </button>
+          <button class="tab-btn" data-tab="context">
+            <span class="tab-icon">🏗️</span>
+            <span class="tab-label">Context</span>
+            <span class="tab-indicator"></span>
+          </button>
+        </div>
+
+        <!-- Tab Content: Logs -->
+        <div class="tab-content active" id="tab-logs">
+          <div class="input-wrapper">
+            <div class="line-numbers" id="line-numbers-logs"></div>
+            <textarea 
+              class="input-area" 
+              id="input-logs"
+              placeholder="Paste application or system logs here...&#10;&#10;Examples:&#10;2024-03-15T14:45:10Z ERROR java.lang.OutOfMemoryError: GC overhead limit exceeded&#10;2024-03-15T14:45:11Z FATAL Out of Memory - JVM heap exhausted&#10;2024-03-15T14:45:12Z ERROR HTTP 503 Service Unavailable"
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tab Content: Metrics -->
+        <div class="tab-content" id="tab-metrics">
+          <div class="input-wrapper">
+            <textarea 
+              class="input-area" 
+              id="input-metrics"
+              placeholder="Paste system metrics here (key: value format or JSON)...&#10;&#10;Examples:&#10;cpu_usage: 95&#10;memory_usage: 88&#10;latency: 2500&#10;error_rate: 12&#10;db_connections: 98"
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tab Content: Errors -->
+        <div class="tab-content" id="tab-errors">
+          <div class="input-wrapper">
+            <textarea 
+              class="input-area" 
+              id="input-errors"
+              placeholder="Paste error messages or stack traces here...&#10;&#10;Examples:&#10;java.lang.OutOfMemoryError: GC overhead limit exceeded&#10;    at com.app.service.UserCache.addToCache(UserCache.java:145)&#10;    at com.app.service.UserService.getUser(UserService.java:89)"
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tab Content: System Context -->
+        <div class="tab-content" id="tab-context">
+          <div class="input-wrapper">
+            <textarea 
+              class="input-area" 
+              id="input-context"
+              placeholder="Describe your system architecture and context...&#10;&#10;Examples:&#10;Microservices on Kubernetes. User Service (Java Spring Boot) connects to PostgreSQL and Redis. Behind Nginx ingress. Dependent services: Auth, Payment, Order."
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar">
+          <button class="btn btn-primary btn-3d" id="btn-analyze">
+            <span class="btn-ripple"></span>
+            <span class="btn-text">🚀 Analyze Root Cause</span>
+            <span class="btn-shine"></span>
+          </button>
+          <button class="btn btn-secondary" id="btn-clear">
+            🗑️ Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Results Panel ────────────────────────────────── -->
+    <div class="results-panel glass-card" id="results-area" data-tilt data-tilt-max="3">
+      <div class="card-header">
+        <h2><span class="icon">🔍</span> Analysis Results</h2>
+      </div>
+      <div class="results-placeholder">
+        <div class="placeholder-3d">
+          <div class="orbit-ring ring-1">
+            <div class="orbit-dot"></div>
+          </div>
+          <div class="orbit-ring ring-2">
+            <div class="orbit-dot"></div>
+          </div>
+          <div class="orbit-ring ring-3">
+            <div class="orbit-dot"></div>
+          </div>
+          <div class="placeholder-icon-center">🛰️</div>
+        </div>
+        <p>Paste your logs, metrics, or errors and click <strong>Analyze</strong> to start root cause analysis</p>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Or try a quick demo scenario above ↑</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+
+</body>
+</html>

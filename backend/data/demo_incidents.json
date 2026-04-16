@@ -1,0 +1,47 @@
+[
+  {
+    "id": "inc-001",
+    "title": "Memory Leak in Payment Service",
+    "description": "Payment service heap memory grew from 512MB to 3.8GB over 6 hours. GC pauses increased from 20ms to 800ms. Service became unresponsive and was OOM-killed by Kubernetes.",
+    "root_cause": "Unbounded cache in PaymentProcessor class stored all transaction objects without eviction policy. HashMap grew linearly with traffic, never releasing references.",
+    "fix_applied": "Added LRU eviction policy with max 10000 entries to the transaction cache. Implemented WeakReferences for historical data. Added memory usage alerts.",
+    "severity": "SEV1",
+    "tags": "memory,leak,oom,java,cache,payment"
+  },
+  {
+    "id": "inc-002",
+    "title": "Database Connection Pool Exhaustion",
+    "description": "API response times spiked from 50ms to 15s. Error logs showed 'Cannot acquire connection from pool' errors across all application pods. Database server showed only 40% CPU with 200 active connections at the limit.",
+    "root_cause": "A new API endpoint introduced in deploy v2.3.1 opened database connections in a try block but failed to close them in a finally block. Connections leaked on every exception path.",
+    "fix_applied": "Fixed resource management to use context manager (with statement) for all DB connections. Reduced max pool size from 200 to 100 with better connection recycling. Added connection pool utilization metrics.",
+    "severity": "SEV1",
+    "tags": "database,connection,pool,leak,postgres,latency"
+  },
+  {
+    "id": "inc-003",
+    "title": "DNS Resolution Failure in Kubernetes",
+    "description": "Multiple services reported 'could not resolve host' errors. CoreDNS pods were in CrashLoopBackOff. Service-to-service communication failed cluster-wide.",
+    "root_cause": "CoreDNS ConfigMap was overwritten during a cluster upgrade, removing the forward plugin configuration. DNS queries had no upstream resolver to forward to.",
+    "fix_applied": "Restored CoreDNS ConfigMap with correct forward plugin (forward . /etc/resolv.conf). Restarted CoreDNS deployment. Added ConfigMap change detection alert.",
+    "severity": "SEV1",
+    "tags": "dns,kubernetes,coredns,network,cluster"
+  },
+  {
+    "id": "inc-004",
+    "title": "CPU Throttling from Container Resource Limits",
+    "description": "Order processing service latency increased 10x during peak traffic. Pods showed nr_throttled = 45000 over 5 minutes. CPU usage at 100% of limit but node had 60% free CPU.",
+    "root_cause": "Container CPU limit was set to 500m (0.5 cores) but the service required 1.5 cores during peak. Kubernetes CFS quota throttled the process, causing request queuing.",
+    "fix_applied": "Increased CPU limit to 2000m. Added HPA based on CPU utilization targeting 70%. Implemented request queuing with backpressure for peak handling.",
+    "severity": "SEV2",
+    "tags": "cpu,throttling,kubernetes,limits,latency,scaling"
+  },
+  {
+    "id": "inc-005",
+    "title": "Deployment Rollback — Environment Variable Misconfiguration",
+    "description": "After deploying v3.1.0, authentication service returned 401 for all requests. Users could not log in. Logs showed 'Invalid JWT secret' errors.",
+    "root_cause": "The JWT_SECRET environment variable was changed from a base64-encoded value to a plain string in the new deployment manifest. The auth library expected base64 encoding, causing all token validations to fail.",
+    "fix_applied": "Immediate rollback to v3.0.9. Fixed the deployment manifest to use base64-encoded JWT_SECRET. Added startup validation that checks JWT_SECRET format before accepting traffic.",
+    "severity": "SEV1",
+    "tags": "deployment,config,environment,auth,jwt,rollback"
+  }
+]
