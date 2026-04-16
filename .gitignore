@@ -26,6 +26,8 @@ venv/
 
 # Database
 *.sqlite3
+*.db
+chroma_db/
 
 # OS specific
 .DS_Store
